@@ -1,0 +1,5 @@
+low analytic % 1.2756544534262445e-7 grid % 9.56741068452612e-8 residual 1.2229300993498436e-14
+intermediate analytic % 0.00009248150882862252 grid % 0.00006936139117684824 residual 1.3210413479961628e-14
+reference analytic % 0.19395431367191177 grid % 0.14551895389154124 residual 1.7014387571031977e-14
+high analytic % 0.801473458032982 grid % 0.601643813403163 residual 7.076557569857028e-14
+PASS: resonance, discrete singularity, refinement, scaling, under-resolution, near-resonance warnings

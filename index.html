@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive numerical solution and verification of the 1D acoustic Helmholtz equation.">
+<title>Helmholtz Equation Viewer | Part C</title>
+<link rel="stylesheet" href="style.css"><script src="script.js" defer></script>
+</head>
+<body>
+<header class="mast"><div class="shell top"><div class="brand"><span class="mark" aria-hidden="true">∿</span><span>Acoustic PDE Lab</span></div><a href="#method">Numerical method</a></div></header>
+<main class="shell">
+<section class="intro"><div><p class="eyebrow">PART C · INTERACTIVE PDE VIEWER</p><h1>Helmholtz equation</h1><p class="subtitle">Explore the pressure distribution of a one-dimensional acoustic field in water.</p></div><div class="equation"><span>d²P/dx² + k²P = 0</span><small>P(0) = P₀ &nbsp; · &nbsp; P(L) = 0</small></div></section>
+<div class="presets" aria-label="Frequency regimes"><span>Regime presets</span><button data-preset="low">Low frequency</button><button data-preset="mid">Intermediate</button><button data-preset="high">High frequency</button><button data-preset="base" class="active">40 kHz reference</button></div>
+<section class="workspace">
+<aside class="panel controls"><h2>Simulation parameters</h2><p class="muted">Changes are solved immediately.</p>
+<div class="control"><label for="frequency">Frequency <output id="frequencyValue"></output></label><input id="frequency" type="range" min="1" max="100" step="0.5" value="40"><div class="range-label"><span>1 kHz</span><span>100 kHz</span></div></div>
+<div class="control"><label for="length">Domain length <output id="lengthValue"></output></label><input id="length" type="range" min="20" max="150" step="1" value="50"><div class="range-label"><span>20 mm</span><span>150 mm</span></div></div>
+<div class="control"><label for="speed">Speed of sound <output id="speedValue"></output></label><input id="speed" type="range" min="1400" max="1600" step="10" value="1500"><div class="range-label"><span>1,400 m/s</span><span>1,600 m/s</span></div></div>
+<div class="control"><label for="pressure">Input pressure <output id="pressureValue"></output></label><input id="pressure" type="range" min="0.5" max="10" step="0.5" value="1"><div class="range-label"><span>0.5 Pa</span><span>10 Pa</span></div></div>
+<div class="control"><label for="grid">Grid intervals, N</label><select id="grid"><option>25</option><option>50</option><option selected>100</option><option>200</option><option>400</option><option>800</option></select><p class="muted" id="gridInfo"></p></div>
+<button id="reset" class="reset">Reset parameters</button>
+<div class="boundary"><h3>Boundary conditions</h3><div class="domain"><span>P₀</span><div class="water">Water</div><span>0</span></div><div class="domain-labels"><span>x = 0</span><span>x = L</span></div><p class="muted">Prescribed pressure at the left; pressure-release boundary at the right.</p></div>
+</aside>
+<div class="results">
+<div class="metrics"><div class="metric"><span>Wavelength, λ</span><strong id="wavelength">—</strong><small>mm</small></div><div class="metric"><span>Wave number, k</span><strong id="wavenumber">—</strong><small>rad/m</small></div><div class="metric"><span>Dimensionless kL</span><strong id="dimensionless">—</strong><small id="regime">—</small></div></div>
+<section class="panel chart-panel"><div class="chart-head"><div><h2>Acoustic pressure distribution</h2><p class="muted">Instantaneous pressure · real-valued harmonic reconstruction</p></div><label class="check"><input type="checkbox" id="showExact" checked> Analytical solution</label></div>
+<div class="legend"><span><i class="solid"></i>FDM solution</span><span><i class="dashed"></i>Analytical solution</span></div>
+<div id="warning" class="notice" role="status" hidden></div>
+<div class="plotwrap"><canvas id="plot" aria-label="Pressure in pascals versus position in millimeters" role="img"></canvas></div>
+<div class="animation"><button id="play" class="primary">▶ Play</button><div class="timeline"><label for="phase">Time within one period <output id="time">0.00 μs</output></label><input id="phase" type="range" min="0" max="360" step="1" value="0"></div><button id="phaseReset" title="Reset time">Reset time</button></div>
+<div class="caption" id="cycleInfo">The physical period is shown in microseconds. Playback is slowed to 2 seconds per cycle.</div></section>
+<section class="panel verification"><div class="chart-head"><div><h2>Numerical verification</h2><p class="muted">Errors are evaluated on the pressure amplitude, independent of animation phase.</p></div></div>
+<div class="checkrow"><div><h3>Analytical solution comparison</h3><p class="muted">Relative L₂ error at N+1 grid nodes · &lt; 1%</p></div><div class="checkresult"><strong id="exactError">—</strong><span id="exactStatus" class="status">—</span></div></div>
+<div class="checkrow"><div><h3>Grid refinement test</h3><p class="muted" id="refineDesc">N vs. 2N intervals · &lt; 2%</p></div><div class="checkresult"><strong id="gridError">—</strong><span id="gridStatus" class="status">—</span></div></div>
+<div class="checkrow"><div><h3>Discrete equation residual</h3><p class="muted">Relative residual of the interior linear system · &lt; 10⁻⁸</p></div><div class="checkresult"><strong id="residual">—</strong><span id="residualStatus" class="status">—</span></div></div>
+<p class="caption">Thresholds are illustrative assignment criteria, not universal accuracy guarantees. Near resonance, refine the mesh and interpret errors carefully.</p></section>
+</div></section>
+<section class="panel method" id="method"><h2>Numerical method &amp; model assumptions</h2><div class="method-grid"><div><h3>Governing equation</h3><p>For a homogeneous, stationary, lossless medium with no internal source, the time-harmonic pressure obeys the 1D Helmholtz equation. Here k = 2πf/c and λ = c/f.</p><div class="formula">p(x,t) = Re[P(x)e<sup>jωt</sup>] = P(x) cos(ωt)</div><p>The specified pressure is real; the unique non-resonant solution is real. Animation reconstructs instantaneous pressure, not a transient PDE simulation.</p></div><div><h3>Finite difference discretization</h3><div class="formula">Pᵢ₋₁ + [(kΔx)² − 2]Pᵢ + Pᵢ₊₁ = 0</div><p>Uniform intervals Δx = L/N and fixed endpoint values form a tridiagonal linear system. Its discrete sine eigenvectors are used to solve the FDM system directly, without relying on the continuum analytical solution.</p><h3>Analytical benchmark</h3><div class="formula">P(x) = P₀ sin[k(L − x)] / sin(kL)</div><p>Valid when sin(kL) ≠ 0. At exact lossless resonance the prescribed nonzero pressure makes the continuum boundary-value problem incompatible.</p></div></div></section>
+</main><footer class="shell">1D Acoustic Helmholtz Equation · Finite Difference Method</footer>
+</body></html>
